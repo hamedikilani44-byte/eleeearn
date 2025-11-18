@@ -284,4 +284,59 @@ export class CoursesService {
         .slice(0, limit),
     );
   }
+
+  addCourse(course: Omit<Course, "id" | "createdAt" | "updatedAt">): Observable<Course> {
+    const newCourse: Course = {
+      ...course,
+      id: Date.now().toString(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.courses.push(newCourse);
+    return of(newCourse);
+  }
+
+  updateCourse(id: string, updates: Partial<Course>): Observable<Course | undefined> {
+    const courseIndex = this.courses.findIndex((course) => course.id === id);
+    if (courseIndex > -1) {
+      this.courses[courseIndex] = {
+        ...this.courses[courseIndex],
+        ...updates,
+        updatedAt: new Date(),
+      };
+      return of(this.courses[courseIndex]);
+    }
+    return of(undefined);
+  }
+
+  deleteCourse(id: string): Observable<boolean> {
+    const initialLength = this.courses.length;
+    this.courses = this.courses.filter((course) => course.id !== id);
+    return of(this.courses.length < initialLength);
+  }
+
+  getStats(): Observable<{
+    totalCourses: number;
+    publishedCourses: number;
+    unpublishedCourses: number;
+    totalEnrollments: number;
+    averageRating: number;
+  }> {
+    const totalCourses = this.courses.length;
+    const publishedCourses = this.courses.filter((c) => c.isPublished).length;
+    const unpublishedCourses = totalCourses - publishedCourses;
+    const totalEnrollments = this.courses.reduce((sum, c) => sum + (c.enrollmentCount || 0), 0);
+    const averageRating =
+      this.courses.length > 0
+        ? this.courses.reduce((sum, c) => sum + (c.rating || 0), 0) / this.courses.length
+        : 0;
+
+    return of({
+      totalCourses,
+      publishedCourses,
+      unpublishedCourses,
+      totalEnrollments,
+      averageRating,
+    });
+  }
 }

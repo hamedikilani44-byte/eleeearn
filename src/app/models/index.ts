@@ -120,6 +120,21 @@ export interface Option {
   isCorrect: boolean;
 }
 
+export interface QuizResult {
+  id: string;
+  quizId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  score: number;
+  passingScore: number;
+  isPassed: boolean;
+  totalQuestions: number;
+  correctAnswers: number;
+  attemptDate: Date;
+  timeTaken?: number; // in seconds
+}
+
 // Enrollment Models
 export interface Enrollment {
   id: string;
